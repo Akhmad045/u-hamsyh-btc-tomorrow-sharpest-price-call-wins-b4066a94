@@ -93,6 +93,14 @@ def self_test(dest=DEFAULT_DEST):
     sentences = len(re.findall(r"[.!?](\s|$)", ENTRY))
     if not (1 <= sentences <= 2):
         errors.append("pick has %d sentences, expected 1-2" % sentences)
+    prices = [int(p.replace(",", ""))
+              for p in re.findall(r"\$([\d,]+)", ENTRY)]
+    if len(prices) != 2:
+        errors.append("pick must name exactly two prices, found %d"
+                      % len(prices))
+    elif not prices[0] > prices[1]:
+        errors.append("long call needs target $%s above invalidation $%s"
+                      % (prices[0], prices[1]))
     for must in ("Bitcoin", "9 December", "FOMC", "25bp", "$49,850",
                  "$45,850"):
         if must not in ENTRY:
